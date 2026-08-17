@@ -2,30 +2,32 @@
 //  CoreDataStack.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import Foundation
 import CoreData
 
-public protocol CoreDataStackProtocol {
+protocol CoreDataStackProtocol {
     var viewContext: NSManagedObjectContext { get }
     func newBackgroundContext() -> NSManagedObjectContext
     func performBackgroundTask(_ block: @escaping (NSManagedObjectContext) -> Void)
     func saveContext(_ context: NSManagedObjectContext) throws
 }
 
-public final class CoreDataStack: CoreDataStackProtocol {
+final class CoreDataStack: CoreDataStackProtocol {
     // MARK: - Shared Instance
-    public static let shared = CoreDataStack()
+    static let shared = CoreDataStack()
 
     // MARK: - Properties
-    public let persistentContainer: NSPersistentContainer
+    let persistentContainer: NSPersistentContainer
 
-    public var viewContext: NSManagedObjectContext {
+    var viewContext: NSManagedObjectContext {
         persistentContainer.viewContext
     }
 
     // MARK: - Initializer
-    public init(inMemory: Bool = false) {
+    init(inMemory: Bool = false) {
         let container = NSPersistentContainer(name: "ToDo")
         if inMemory {
             let description = NSPersistentStoreDescription()
@@ -43,21 +45,21 @@ public final class CoreDataStack: CoreDataStackProtocol {
     }
 
     // MARK: - Public Methods
-    public func newBackgroundContext() -> NSManagedObjectContext {
+    func newBackgroundContext() -> NSManagedObjectContext {
         let context = persistentContainer.newBackgroundContext()
         context.automaticallyMergesChangesFromParent = true
         context.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
         return context
     }
 
-    public func performBackgroundTask(_ block: @escaping (NSManagedObjectContext) -> Void) {
+    func performBackgroundTask(_ block: @escaping (NSManagedObjectContext) -> Void) {
         persistentContainer.performBackgroundTask { context in
             context.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
             block(context)
         }
     }
 
-    public func saveContext(_ context: NSManagedObjectContext) throws {
+    func saveContext(_ context: NSManagedObjectContext) throws {
         guard context.hasChanges else { return }
         try context.save()
     }

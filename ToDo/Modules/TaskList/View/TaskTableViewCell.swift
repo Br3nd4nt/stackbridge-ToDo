@@ -2,15 +2,17 @@
 //  TaskTableViewCell.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import UIKit
 
-public final class TaskTableViewCell: UITableViewCell {
+final class TaskTableViewCell: UITableViewCell {
     // MARK: - Reuse Identifier
-    public static let reuseIdentifier = "TaskTableViewCell"
+    static let reuseIdentifier = "TaskTableViewCell"
 
     // MARK: - Properties
-    public var onToggleCompletion: (() -> Void)?
+    var onToggleCompletion: (() -> Void)?
 
     private let completionButton: UIButton = {
         let button = UIButton(type: .system)
@@ -55,7 +57,7 @@ public final class TaskTableViewCell: UITableViewCell {
     }()
 
     // MARK: - Initializer
-    public override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         setupViews()
     }
@@ -65,7 +67,7 @@ public final class TaskTableViewCell: UITableViewCell {
     }
 
     // MARK: - Lifecycle
-    public override func prepareForReuse() {
+    override func prepareForReuse() {
         super.prepareForReuse()
         titleLabel.attributedText = nil
         titleLabel.text = nil
@@ -76,7 +78,7 @@ public final class TaskTableViewCell: UITableViewCell {
     }
 
     // MARK: - Configuration
-    public func configure(with task: TaskItem) {
+    func configure(with task: TaskItem) {
         if task.isCompleted {
             let config = UIImage.SymbolConfiguration(pointSize: 22, weight: .regular)
             let image = UIImage(systemName: "checkmark.circle", withConfiguration: config)

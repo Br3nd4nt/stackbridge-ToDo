@@ -2,186 +2,153 @@
 //  TaskListPresenterTests.swift
 //  ToDoTests
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
-import XCTest
+import Testing
 @testable import ToDo
+import Foundation
 
-final class TaskListPresenterTests: XCTestCase {
-    // MARK: - Properties
-    private var sut: TaskListPresenter!
-    private var mockView: MockTaskListView!
-    private var mockInteractor: MockTaskListInteractor!
-    private var mockRouter: MockTaskListRouter!
+struct TaskListPresenterTests {
+    let sut: TaskListPresenter
+    let mockView: MockTaskListView
+    let mockInteractor: MockTaskListInteractor
+    let mockRouter: MockTaskListRouter
 
-    // MARK: - Setup & Teardown
-    override func setUp() {
-        super.setUp()
+    init() {
         mockView = MockTaskListView()
         mockInteractor = MockTaskListInteractor()
         mockRouter = MockTaskListRouter()
         sut = TaskListPresenter(view: mockView, interactor: mockInteractor, router: mockRouter)
     }
 
-    override func tearDown() {
-        sut = nil
-        mockView = nil
-        mockInteractor = nil
-        mockRouter = nil
-        super.tearDown()
-    }
-
-    // MARK: - Tests
-    func test_viewDidLoad_whenTriggered_shouldShowLoadingAndFetchTasks() {
-        // Arrange & Act
+    @Test("viewDidLoad shows loading and fetches tasks")
+    func viewDidLoad() {
         sut.viewDidLoad()
 
-        // Assert
-        XCTAssertTrue(mockView.showLoadingCalled)
-        XCTAssertTrue(mockInteractor.fetchTasksCalled)
+        #expect(mockView.showLoadingCalled)
+        #expect(mockInteractor.fetchTasksCalled)
     }
 
-    func test_viewWillAppear_withEmptySearchQuery_shouldFetchTasks() {
-        // Arrange & Act
+    @Test("viewWillAppear with an empty search query fetches tasks")
+    func viewWillAppearEmptyQuery() {
         sut.viewWillAppear()
 
-        // Assert
-        XCTAssertTrue(mockInteractor.fetchTasksCalled)
+        #expect(mockInteractor.fetchTasksCalled)
     }
 
-    func test_viewWillAppear_withActiveSearchQuery_shouldSearchWithExistingQuery() {
-        // Arrange
+    @Test("viewWillAppear with an active search query searches with it")
+    func viewWillAppearActiveQuery() {
         sut.didSearch(query: "Buy milk")
         mockInteractor.searchTasksCalled = false
 
-        // Act
         sut.viewWillAppear()
 
-        // Assert
-        XCTAssertTrue(mockInteractor.searchTasksCalled)
-        XCTAssertEqual(mockInteractor.searchedQuery, "Buy milk")
+        #expect(mockInteractor.searchTasksCalled)
+        #expect(mockInteractor.searchedQuery == "Buy milk")
     }
 
-    func test_didSelectTask_whenTriggered_shouldNavigateToDetailScreen() {
-        // Arrange
+    @Test("didSelectTask navigates to the detail screen")
+    func didSelectTask() {
         let task = TaskItem(title: "Test Task")
 
-        // Act
         sut.didSelectTask(task)
 
-        // Assert
-        XCTAssertTrue(mockRouter.presentTaskDetailCalled)
-        XCTAssertEqual(mockRouter.passedTask?.id, task.id)
+        #expect(mockRouter.presentTaskDetailCalled)
+        #expect(mockRouter.passedTask?.id == task.id)
     }
 
-    func test_didTapAddTask_whenTriggered_shouldNavigateToCreateScreen() {
-        // Arrange & Act
+    @Test("didTapAddTask navigates to the create screen")
+    func didTapAddTask() {
         sut.didTapAddTask()
 
-        // Assert
-        XCTAssertTrue(mockRouter.presentCreateTaskCalled)
+        #expect(mockRouter.presentCreateTaskCalled)
     }
 
-    func test_didToggleCompleteTask_whenTriggered_shouldCallInteractor() {
-        // Arrange
+    @Test("didToggleCompleteTask calls the interactor")
+    func didToggleCompleteTask() {
         let task = TaskItem(title: "Toggle Task", isCompleted: false)
 
-        // Act
         sut.didToggleCompleteTask(task)
 
-        // Assert
-        XCTAssertTrue(mockInteractor.toggleTaskCompletionCalled)
-        XCTAssertEqual(mockInteractor.toggledTask?.id, task.id)
+        #expect(mockInteractor.toggleTaskCompletionCalled)
+        #expect(mockInteractor.toggledTask?.id == task.id)
     }
 
-    func test_didDeleteTask_whenTriggered_shouldCallInteractor() {
-        // Arrange
+    @Test("didDeleteTask calls the interactor")
+    func didDeleteTask() {
         let task = TaskItem(title: "Delete Task")
 
-        // Act
         sut.didDeleteTask(task)
 
-        // Assert
-        XCTAssertTrue(mockInteractor.deleteTaskCalled)
-        XCTAssertEqual(mockInteractor.deletedTask?.id, task.id)
+        #expect(mockInteractor.deleteTaskCalled)
+        #expect(mockInteractor.deletedTask?.id == task.id)
     }
 
-    func test_didSearch_withNonEmptyQuery_shouldCallSearchTasks() {
-        // Arrange & Act
+    @Test("didSearch with a non-empty query calls searchTasks")
+    func didSearchNonEmpty() {
         sut.didSearch(query: "Swift")
 
-        // Assert
-        XCTAssertTrue(mockInteractor.searchTasksCalled)
-        XCTAssertEqual(mockInteractor.searchedQuery, "Swift")
+        #expect(mockInteractor.searchTasksCalled)
+        #expect(mockInteractor.searchedQuery == "Swift")
     }
 
-    func test_didSearch_withEmptyQuery_shouldFetchAllTasks() {
-        // Arrange & Act
+    @Test("didSearch with an empty query fetches all tasks")
+    func didSearchEmpty() {
         sut.didSearch(query: "   ")
 
-        // Assert
-        XCTAssertTrue(mockInteractor.fetchTasksCalled)
+        #expect(mockInteractor.fetchTasksCalled)
     }
 
-    func test_didFetchTasks_whenSuccessful_shouldUpdateViewWithTasksAndCount() {
-        // Arrange
-        let tasks = [
-            TaskItem(title: "Task 1"),
-            TaskItem(title: "Task 2")
-        ]
+    @Test("didFetchTasks updates the view with tasks and count")
+    func didFetchTasks() {
+        let tasks = [TaskItem(title: "Task 1"), TaskItem(title: "Task 2")]
 
-        // Act
         sut.didFetchTasks(tasks)
 
-        // Assert
-        XCTAssertTrue(mockView.hideLoadingCalled)
-        XCTAssertTrue(mockView.showTasksCalled)
-        XCTAssertEqual(mockView.receivedTasks.count, 2)
-        XCTAssertTrue(mockView.updateTaskCountCalled)
-        XCTAssertEqual(mockView.receivedCountText, "2 Задачи")
+        #expect(mockView.hideLoadingCalled)
+        #expect(mockView.showTasksCalled)
+        #expect(mockView.receivedTasks.count == 2)
+        #expect(mockView.updateTaskCountCalled)
+        #expect(mockView.receivedCountText == "2 Задачи")
     }
 
-    func test_didFailToFetchTasks_withError_shouldShowErrorOnView() {
-        // Arrange
+    @Test("didFailToFetchTasks shows the error on the view")
+    func didFailToFetchTasks() {
         let error = NSError(domain: "test", code: 404, userInfo: [NSLocalizedDescriptionKey: "Fetch failed"])
 
-        // Act
         sut.didFailToFetchTasks(with: error)
 
-        // Assert
-        XCTAssertTrue(mockView.hideLoadingCalled)
-        XCTAssertTrue(mockView.showErrorCalled)
-        XCTAssertEqual(mockView.receivedErrorMessage, "Fetch failed")
+        #expect(mockView.hideLoadingCalled)
+        #expect(mockView.showErrorCalled)
+        #expect(mockView.receivedErrorMessage == "Fetch failed")
     }
 
-    func test_didUpdateTask_whenTaskExists_shouldUpdateInPlace() {
-        // Arrange
+    @Test("didUpdateTask updates an existing task in place")
+    func didUpdateTaskInPlace() {
         let task1 = TaskItem(title: "Task 1", isCompleted: false)
         let task2 = TaskItem(title: "Task 2", isCompleted: false)
         sut.didFetchTasks([task1, task2])
 
         let updatedTask1 = TaskItem(id: task1.id, title: "Task 1 Updated", isCompleted: true)
 
-        // Act
         sut.didUpdateTask(updatedTask1)
 
-        // Assert
-        XCTAssertEqual(sut.tasks.first?.title, "Task 1 Updated")
-        XCTAssertTrue(sut.tasks.first?.isCompleted == true)
-        XCTAssertEqual(mockView.receivedTasks.count, 2)
+        #expect(sut.tasks.first?.title == "Task 1 Updated")
+        #expect(sut.tasks.first?.isCompleted == true)
+        #expect(mockView.receivedTasks.count == 2)
     }
 
-    func test_didDeleteTask_withId_shouldRemoveFromListAndUpdateView() {
-        // Arrange
+    @Test("didDeleteTask removes the task from the list and updates the view")
+    func didDeleteTaskById() {
         let task1 = TaskItem(title: "Task 1")
         let task2 = TaskItem(title: "Task 2")
         sut.didFetchTasks([task1, task2])
 
-        // Act
         sut.didDeleteTask(id: task1.id)
 
-        // Assert
-        XCTAssertEqual(sut.tasks.count, 1)
-        XCTAssertEqual(sut.tasks.first?.id, task2.id)
-        XCTAssertEqual(mockView.receivedCountText, "1 Задача")
+        #expect(sut.tasks.count == 1)
+        #expect(sut.tasks.first?.id == task2.id)
+        #expect(mockView.receivedCountText == "1 Задача")
     }
 }

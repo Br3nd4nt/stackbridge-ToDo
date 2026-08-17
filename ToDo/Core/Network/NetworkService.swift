@@ -2,29 +2,33 @@
 //  NetworkService.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import Foundation
 
-public protocol NetworkServiceProtocol {
+protocol NetworkServiceProtocol {
     func fetchTodos(completion: @escaping (Result<TodoListResponseDTO, NetworkError>) -> Void)
 }
 
-public final class NetworkService: NetworkServiceProtocol {
+final class NetworkService: NetworkServiceProtocol {
     // MARK: - Properties
-    public static let shared = NetworkService()
+    private static let decoder = JSONDecoder()
+    static let shared = NetworkService()
     private let session: URLSession
 
     // MARK: - Initializer
-    public init(session: URLSession = .shared) {
+    init(session: URLSession = .shared) {
         self.session = session
     }
 
     // MARK: - Public Methods
-    public func fetchTodos(completion: @escaping (Result<TodoListResponseDTO, NetworkError>) -> Void) {
+    @MainActor
+    func fetchTodos(completion: @escaping (Result<TodoListResponseDTO, NetworkError>) -> Void) {
         let url = Endpoints.todosURL
 
         let task = session.dataTask(with: url) { data, response, error in
-            if let error = error {
+            if let error {
                 DispatchQueue.main.async {
                     completion(.failure(.transportError(error.localizedDescription)))
                 }
@@ -38,7 +42,7 @@ public final class NetworkService: NetworkServiceProtocol {
                 return
             }
 
-            guard let data = data, !data.isEmpty else {
+            guard let data, !data.isEmpty else {
                 DispatchQueue.main.async {
                     completion(.failure(.noData))
                 }
@@ -46,7 +50,7 @@ public final class NetworkService: NetworkServiceProtocol {
             }
 
             do {
-                let decoded = try JSONDecoder().decode(TodoListResponseDTO.self, from: data)
+                let decoded = try Self.decoder.decode(TodoListResponseDTO.self, from: data)
                 DispatchQueue.main.async {
                     completion(.success(decoded))
                 }

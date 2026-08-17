@@ -2,12 +2,14 @@
 //  TaskListRouter.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import UIKit
 
-public final class TaskListRouter: TaskListRouterProtocol {
+final class TaskListRouter: TaskListRouterProtocol {
     // MARK: - Factory Method
-    public static func createTaskListModule() -> UIViewController {
+    static func createTaskListModule() -> UIViewController {
         let view = TaskListViewController()
         let presenter = TaskListPresenter()
         let interactor = TaskListInteractor()
@@ -32,13 +34,13 @@ public final class TaskListRouter: TaskListRouterProtocol {
     }
 
     // MARK: - Navigation Methods
-    public func presentTaskDetailScreen(from view: TaskListViewProtocol?, task: TaskItem, delegate: TaskDetailDelegate?) {
+    func presentTaskDetailScreen(from view: TaskListViewProtocol?, task: TaskItem, delegate: TaskDetailDelegate?) {
         guard let sourceViewController = view as? UIViewController else { return }
         let detailVC = TaskDetailRouter.createTaskDetailModule(task: task, delegate: delegate)
         sourceViewController.navigationController?.pushViewController(detailVC, animated: true)
     }
 
-    public func presentCreateTaskScreen(from view: TaskListViewProtocol?, delegate: TaskDetailDelegate?) {
+    func presentCreateTaskScreen(from view: TaskListViewProtocol?, delegate: TaskDetailDelegate?) {
         guard let sourceViewController = view as? UIViewController else { return }
         let detailVC = TaskDetailRouter.createTaskDetailModule(task: nil, delegate: delegate)
         sourceViewController.navigationController?.pushViewController(detailVC, animated: true)

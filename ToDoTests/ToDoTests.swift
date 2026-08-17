@@ -2,43 +2,38 @@
 //  ToDoTests.swift
 //  ToDoTests
 //
+//  Created by br3nd4nt on 10.08.2026.
+//
 
-import XCTest
+import Testing
 @testable import ToDo
+import UIKit
 
-final class ToDoSanityTests: XCTestCase {
-    func test_taskListModuleAssembly_shouldCreateNavigationControllerWithConfiguredVIPER() {
-        // Act
+@MainActor
+struct ToDoSanityTests {
+    @Test("TaskList module assembly wires a configured VIPER stack")
+    func taskListModuleAssembly() throws {
         let viewController = TaskListRouter.createTaskListModule()
 
-        // Assert
-        guard let navigationController = viewController as? UINavigationController,
-              let taskListVC = navigationController.viewControllers.first as? TaskListViewController else {
-            XCTFail("Root view controller is not TaskListViewController inside UINavigationController")
-            return
-        }
+        let navigationController = try #require(viewController as? UINavigationController)
+        let taskListVC = try #require(navigationController.viewControllers.first as? TaskListViewController)
 
-        XCTAssertNotNil(taskListVC.presenter)
-        XCTAssertNotNil(taskListVC.presenter?.interactor)
-        XCTAssertNotNil(taskListVC.presenter?.router)
+        #expect(taskListVC.presenter != nil)
+        #expect(taskListVC.presenter?.interactor != nil)
+        #expect(taskListVC.presenter?.router != nil)
     }
 
-    func test_taskDetailModuleAssembly_shouldCreateDetailViewControllerWithConfiguredVIPER() {
-        // Arrange
+    @Test("TaskDetail module assembly wires a configured VIPER stack")
+    func taskDetailModuleAssembly() throws {
         let task = TaskItem(title: "Detail Test")
 
-        // Act
         let viewController = TaskDetailRouter.createTaskDetailModule(task: task)
 
-        // Assert
-        guard let detailVC = viewController as? TaskDetailViewController else {
-            XCTFail("Created view controller is not TaskDetailViewController")
-            return
-        }
+        let detailVC = try #require(viewController as? TaskDetailViewController)
 
-        XCTAssertNotNil(detailVC.presenter)
-        XCTAssertNotNil(detailVC.presenter?.interactor)
-        XCTAssertNotNil(detailVC.presenter?.router)
-        XCTAssertEqual(detailVC.presenter?.task?.title, "Detail Test")
+        #expect(detailVC.presenter != nil)
+        #expect(detailVC.presenter?.interactor != nil)
+        #expect(detailVC.presenter?.router != nil)
+        #expect(detailVC.presenter?.task?.title == "Detail Test")
     }
 }

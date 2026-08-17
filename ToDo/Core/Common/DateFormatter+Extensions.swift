@@ -2,11 +2,13 @@
 //  DateFormatter+Extensions.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import Foundation
 
 extension DateFormatter {
-    public static let taskDateFormatter: DateFormatter = {
+    static let taskDateFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateFormat = "dd/MM/yy"
         formatter.locale = Locale(identifier: "ru_RU")
@@ -15,7 +17,7 @@ extension DateFormatter {
 }
 
 extension Date {
-    public var formattedTaskDate: String {
+    var formattedTaskDate: String {
         DateFormatter.taskDateFormatter.string(from: self)
     }
 }

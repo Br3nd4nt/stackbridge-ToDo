@@ -2,30 +2,32 @@
 //  TaskEntity.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import Foundation
 import CoreData
 
 @objc(TaskEntity)
-public class TaskEntity: NSManagedObject {
+class TaskEntity: NSManagedObject {
     // MARK: - Core Data Properties
-    @NSManaged public var id: UUID?
-    @NSManaged public var title: String?
-    @NSManaged public var taskDescription: String?
-    @NSManaged public var createdAt: Date?
-    @NSManaged public var isCompleted: Bool
+    @NSManaged var id: UUID?
+    @NSManaged var title: String?
+    @NSManaged var taskDescription: String?
+    @NSManaged var createdAt: Date?
+    @NSManaged var isCompleted: Bool
 
     // MARK: - Fetch Request
-    @nonobjc public class func fetchRequest() -> NSFetchRequest<TaskEntity> {
-        return NSFetchRequest<TaskEntity>(entityName: "TaskEntity")
+    @nonobjc class func fetchRequest() -> NSFetchRequest<TaskEntity> {
+        NSFetchRequest<TaskEntity>(entityName: "TaskEntity")
     }
 
     // MARK: - Mapping Methods
     /// Converts NSManagedObject to immutable domain struct
-    public func toDomain() -> TaskItem? {
-        guard let id = id,
-              let title = title,
-              let createdAt = createdAt else {
+    func toDomain() -> TaskItem? {
+        guard let id,
+              let title,
+              let createdAt else {
             return nil
         }
         return TaskItem(
@@ -38,7 +40,7 @@ public class TaskEntity: NSManagedObject {
     }
 
     /// Populates NSManagedObject from domain model
-    public func update(from task: TaskItem) {
+    func update(from task: TaskItem) {
         self.id = task.id
         self.title = task.title
         self.taskDescription = task.taskDescription

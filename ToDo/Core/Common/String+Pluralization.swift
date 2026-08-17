@@ -2,12 +2,13 @@
 //  String+Pluralization.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import Foundation
 
 extension String {
-    /// Formats the count with proper Russian pluralization for "задача"
-    public static func localizedTasksCount(for count: Int) -> String {
+    static func localizedTasksCount(for count: Int) -> String {
         let remainder10 = count % 10
         let remainder100 = count % 100
 

@@ -2,17 +2,19 @@
 //  NetworkError.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import Foundation
 
-public enum NetworkError: Error, LocalizedError, Equatable {
+enum NetworkError: Error, LocalizedError, Equatable {
     case invalidURL
     case noData
     case decodingError(String)
     case serverError(Int)
     case transportError(String)
 
-    public var errorDescription: String? {
+    var errorDescription: String? {
         switch self {
         case .invalidURL:
             return "Неверный URL адрес"

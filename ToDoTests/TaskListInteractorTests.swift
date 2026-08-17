@@ -2,23 +2,24 @@
 //  TaskListInteractorTests.swift
 //  ToDoTests
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
-import XCTest
+import Testing
 @testable import ToDo
+import Foundation
 
-final class TaskListInteractorTests: XCTestCase {
-    // MARK: - Properties
-    private var sut: TaskListInteractor!
-    private var mockPresenter: MockTaskListInteractorOutput!
-    private var mockLocalDataManager: MockTaskListLocalDataManager!
-    private var mockRemoteDataManager: MockTaskListRemoteDataManager!
-    private var testUserDefaults: UserDefaults!
+struct TaskListInteractorTests {
+    let sut: TaskListInteractor
+    let mockPresenter: MockTaskListInteractorOutput
+    let mockLocalDataManager: MockTaskListLocalDataManager
+    let mockRemoteDataManager: MockTaskListRemoteDataManager
+    let testUserDefaults: UserDefaults
+    let suiteName = "TaskListInteractorTestsSuite"
 
-    // MARK: - Setup & Teardown
-    override func setUp() {
-        super.setUp()
-        testUserDefaults = UserDefaults(suiteName: "TaskListInteractorTestsSuite")
-        testUserDefaults.removePersistentDomain(forName: "TaskListInteractorTestsSuite")
+    init() {
+        testUserDefaults = UserDefaults(suiteName: suiteName)!
+        testUserDefaults.removePersistentDomain(forName: suiteName)
 
         mockPresenter = MockTaskListInteractorOutput()
         mockLocalDataManager = MockTaskListLocalDataManager()
@@ -32,111 +33,82 @@ final class TaskListInteractorTests: XCTestCase {
         sut.presenter = mockPresenter
     }
 
-    override func tearDown() {
-        testUserDefaults.removePersistentDomain(forName: "TaskListInteractorTestsSuite")
-        testUserDefaults = nil
-        sut = nil
-        mockPresenter = nil
-        mockLocalDataManager = nil
-        mockRemoteDataManager = nil
-        super.tearDown()
-    }
-
-    // MARK: - Tests
-    func test_fetchTasks_onFirstLaunchWhenStoreEmpty_shouldTriggerRemoteFetch() {
-        // Arrange
+    @Test("fetchTasks triggers a remote fetch on first launch when the store is empty")
+    func fetchTasksFirstLaunch() {
         mockLocalDataManager.countToReturn = 0
 
-        // Act
         sut.fetchTasks()
 
-        // Assert
-        XCTAssertTrue(mockRemoteDataManager.fetchRemoteTodosCalled)
+        #expect(mockRemoteDataManager.fetchRemoteTodosCalled)
     }
 
-    func test_fetchTasks_whenAlreadyHasLocalTasks_shouldLoadFromLocalDataManager() {
-        // Arrange
+    @Test("fetchTasks loads from local when tasks already exist")
+    func fetchTasksWithLocalTasks() {
         mockLocalDataManager.countToReturn = 5
-        let tasks = [TaskItem(title: "Task 1")]
-        mockLocalDataManager.fetchTasksResult = .success(tasks)
+        mockLocalDataManager.fetchTasksResult = .success([TaskItem(title: "Task 1")])
 
-        // Act
         sut.fetchTasks()
 
-        // Assert
-        XCTAssertFalse(mockRemoteDataManager.fetchRemoteTodosCalled)
-        XCTAssertTrue(mockPresenter.didFetchTasksCalled)
-        XCTAssertEqual(mockPresenter.fetchedTasks.count, 1)
+        #expect(!mockRemoteDataManager.fetchRemoteTodosCalled)
+        #expect(mockPresenter.didFetchTasksCalled)
+        #expect(mockPresenter.fetchedTasks.count == 1)
     }
 
-    func test_searchTasks_withQuery_shouldReturnMatchingTasks() {
-        // Arrange
-        let matchingTasks = [TaskItem(title: "Important Meeting")]
-        mockLocalDataManager.searchTasksResult = .success(matchingTasks)
+    @Test("searchTasks returns matching tasks")
+    func searchTasks() {
+        mockLocalDataManager.searchTasksResult = .success([TaskItem(title: "Important Meeting")])
 
-        // Act
         sut.searchTasks(query: "Meeting")
 
-        // Assert
-        XCTAssertTrue(mockPresenter.didFetchTasksCalled)
-        XCTAssertEqual(mockPresenter.fetchedTasks.first?.title, "Important Meeting")
+        #expect(mockPresenter.didFetchTasksCalled)
+        #expect(mockPresenter.fetchedTasks.first?.title == "Important Meeting")
     }
 
-    func test_toggleTaskCompletion_withTask_shouldNotifyPresenterWithUpdatedTask() {
-        // Arrange
+    @Test("toggleTaskCompletion notifies presenter with the updated task")
+    func toggleTaskCompletion() {
         let task = TaskItem(title: "Test Task", isCompleted: false)
         let toggled = TaskItem(id: task.id, title: "Test Task", isCompleted: true)
         mockLocalDataManager.toggleTaskCompletionResult = .success(toggled)
 
-        // Act
         sut.toggleTaskCompletion(task: task)
 
-        // Assert
-        XCTAssertTrue(mockPresenter.didUpdateTaskCalled)
-        XCTAssertEqual(mockPresenter.updatedTask?.isCompleted, true)
+        #expect(mockPresenter.didUpdateTaskCalled)
+        #expect(mockPresenter.updatedTask?.isCompleted == true)
     }
 
-    func test_deleteTask_withTask_shouldNotifyPresenterWithDeletedId() {
-        // Arrange
+    @Test("deleteTask notifies presenter with the deleted id")
+    func deleteTask() {
         let task = TaskItem(title: "Delete Me")
         mockLocalDataManager.deleteTaskResult = .success(())
 
-        // Act
         sut.deleteTask(task: task)
 
-        // Assert
-        XCTAssertTrue(mockPresenter.didDeleteTaskCalled)
-        XCTAssertEqual(mockPresenter.deletedId, task.id)
+        #expect(mockPresenter.didDeleteTaskCalled)
+        #expect(mockPresenter.deletedId == task.id)
     }
 
-    func test_onTodosFetched_whenRemoteSucceeds_shouldSaveToLocalAndNotifyPresenter() {
-        // Arrange
+    @Test("onTodosFetched saves remote results locally and notifies presenter")
+    func onTodosFetchedSuccess() {
         let dtos = [
             TodoDTO(id: 1, todo: "Remote Todo 1", completed: false, userId: 1),
             TodoDTO(id: 2, todo: "Remote Todo 2", completed: true, userId: 1)
         ]
-        let savedTasks = dtos.map { $0.toDomain() }
-        mockLocalDataManager.saveTasksResult = .success(savedTasks)
+        mockLocalDataManager.saveTasksResult = .success(dtos.map { $0.toDomain() })
 
-        // Act
         sut.onTodosFetched(dtos)
 
-        // Assert
-        XCTAssertTrue(mockPresenter.didFetchTasksCalled)
-        XCTAssertEqual(mockPresenter.fetchedTasks.count, 2)
-        XCTAssertTrue(testUserDefaults.bool(forKey: "hasLoadedInitialTodosKey"))
+        #expect(mockPresenter.didFetchTasksCalled)
+        #expect(mockPresenter.fetchedTasks.count == 2)
+        #expect(testUserDefaults.bool(forKey: "hasLoadedInitialTodosKey"))
     }
 
-    func test_onError_whenRemoteFails_shouldFallbackToLocalStore() {
-        // Arrange
-        let localTasks = [TaskItem(title: "Cached Task")]
-        mockLocalDataManager.fetchTasksResult = .success(localTasks)
+    @Test("onError falls back to the local store")
+    func onErrorFallback() {
+        mockLocalDataManager.fetchTasksResult = .success([TaskItem(title: "Cached Task")])
 
-        // Act
         sut.onError(.serverError(500))
 
-        // Assert
-        XCTAssertTrue(mockPresenter.didFetchTasksCalled)
-        XCTAssertEqual(mockPresenter.fetchedTasks.first?.title, "Cached Task")
+        #expect(mockPresenter.didFetchTasksCalled)
+        #expect(mockPresenter.fetchedTasks.first?.title == "Cached Task")
     }
 }

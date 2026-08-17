@@ -2,23 +2,25 @@
 //  TaskDetailInteractor.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import Foundation
 
-public final class TaskDetailInteractor: TaskDetailInteractorInputProtocol {
+final class TaskDetailInteractor: TaskDetailInteractorInputProtocol {
     // MARK: - Properties
-    public weak var presenter: TaskDetailInteractorOutputProtocol?
-    public var localDataManager: TaskDetailLocalDataManagerInputProtocol?
+    weak var presenter: TaskDetailInteractorOutputProtocol?
+    var localDataManager: TaskDetailLocalDataManagerInputProtocol?
 
     // MARK: - Initializer
-    public init(localDataManager: TaskDetailLocalDataManagerInputProtocol? = nil) {
+    init(localDataManager: TaskDetailLocalDataManagerInputProtocol? = nil) {
         self.localDataManager = localDataManager
     }
 
     // MARK: - TaskDetailInteractorInputProtocol
-    public func saveTask(_ task: TaskItem) {
+    func saveTask(_ task: TaskItem) {
         localDataManager?.saveTask(task) { [weak self] result in
-            guard let self = self else { return }
+            guard let self else { return }
             switch result {
             case .success(let savedTask):
                 self.presenter?.didSaveTask(savedTask)
@@ -28,9 +30,9 @@ public final class TaskDetailInteractor: TaskDetailInteractorInputProtocol {
         }
     }
 
-    public func deleteTask(id: UUID) {
+    func deleteTask(id: UUID) {
         localDataManager?.deleteTask(id: id) { [weak self] result in
-            guard let self = self else { return }
+            guard let self else { return }
             switch result {
             case .success:
                 self.presenter?.didDeleteTask(id: id)

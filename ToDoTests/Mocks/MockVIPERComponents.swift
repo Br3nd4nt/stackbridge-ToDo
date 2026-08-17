@@ -2,6 +2,8 @@
 //  MockVIPERComponents.swift
 //  ToDoTests
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import Foundation
 import UIKit
@@ -148,7 +150,7 @@ final class MockTaskListLocalDataManager: TaskListLocalDataManagerInputProtocol 
     var saveTaskResult: Result<TaskItem, Error>?
     var toggleTaskCompletionResult: Result<TaskItem, Error>?
     var deleteTaskResult: Result<Void, Error> = .success(())
-    var countToReturn: Int = 0
+    var countToReturn = 0
 
     func fetchTasks(completion: @escaping (Result<[TaskItem], Error>) -> Void) {
         completion(fetchTasksResult)

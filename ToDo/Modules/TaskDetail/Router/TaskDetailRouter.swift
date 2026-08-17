@@ -2,12 +2,14 @@
 //  TaskDetailRouter.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import UIKit
 
-public final class TaskDetailRouter: TaskDetailRouterProtocol {
+final class TaskDetailRouter: TaskDetailRouterProtocol {
     // MARK: - Factory Method
-    public static func createTaskDetailModule(task: TaskItem? = nil, delegate: TaskDetailDelegate? = nil) -> UIViewController {
+    static func createTaskDetailModule(task: TaskItem? = nil, delegate: TaskDetailDelegate? = nil) -> UIViewController {
         let view = TaskDetailViewController()
         let presenter = TaskDetailPresenter(task: task)
         let interactor = TaskDetailInteractor()
@@ -26,9 +28,10 @@ public final class TaskDetailRouter: TaskDetailRouterProtocol {
     }
 
     // MARK: - Navigation
-    public func navigateBack(from view: TaskDetailViewProtocol?) {
+    func navigateBack(from view: TaskDetailViewProtocol?) {
         guard let viewController = view as? UIViewController else { return }
-        if let navigationController = viewController.navigationController, navigationController.viewControllers.first != viewController {
+        if let navigationController = viewController.navigationController,
+           navigationController.viewControllers.first != viewController {
             navigationController.popViewController(animated: true)
         } else {
             viewController.dismiss(animated: true)

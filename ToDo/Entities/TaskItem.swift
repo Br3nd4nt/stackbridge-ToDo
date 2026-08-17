@@ -2,20 +2,22 @@
 //  TaskItem.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import Foundation
 
 /// Domain entity representing a ToDo task.
-public struct TaskItem: Identifiable, Codable, Equatable, Hashable {
+struct TaskItem: Identifiable, Codable, Equatable, Hashable {
     // MARK: - Properties
-    public let id: UUID
-    public var title: String
-    public var taskDescription: String?
-    public var createdAt: Date
-    public var isCompleted: Bool
+    let id: UUID
+    var title: String
+    var taskDescription: String?
+    var createdAt: Date
+    var isCompleted: Bool
 
     // MARK: - Initializer
-    public init(
+    init(
         id: UUID = UUID(),
         title: String,
         taskDescription: String? = nil,

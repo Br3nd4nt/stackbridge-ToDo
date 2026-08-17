@@ -2,11 +2,13 @@
 //  TaskListProtocols.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import UIKit
 
 // MARK: - View Protocol
-public protocol TaskListViewProtocol: AnyObject {
+protocol TaskListViewProtocol: AnyObject {
     var presenter: TaskListPresenterProtocol? { get set }
 
     // PRESENTER -> VIEW
@@ -18,7 +20,7 @@ public protocol TaskListViewProtocol: AnyObject {
 }
 
 // MARK: - Router Protocol
-public protocol TaskListRouterProtocol: AnyObject {
+protocol TaskListRouterProtocol: AnyObject {
     static func createTaskListModule() -> UIViewController
 
     // PRESENTER -> ROUTER
@@ -27,7 +29,7 @@ public protocol TaskListRouterProtocol: AnyObject {
 }
 
 // MARK: - Presenter Protocol
-public protocol TaskListPresenterProtocol: AnyObject {
+protocol TaskListPresenterProtocol: AnyObject {
     var view: TaskListViewProtocol? { get set }
     var interactor: TaskListInteractorInputProtocol? { get set }
     var router: TaskListRouterProtocol? { get set }
@@ -44,7 +46,7 @@ public protocol TaskListPresenterProtocol: AnyObject {
 }
 
 // MARK: - Interactor Input Protocol
-public protocol TaskListInteractorInputProtocol: AnyObject {
+protocol TaskListInteractorInputProtocol: AnyObject {
     var presenter: TaskListInteractorOutputProtocol? { get set }
     var localDataManager: TaskListLocalDataManagerInputProtocol? { get set }
     var remoteDataManager: TaskListRemoteDataManagerInputProtocol? { get set }
@@ -58,7 +60,7 @@ public protocol TaskListInteractorInputProtocol: AnyObject {
 }
 
 // MARK: - Interactor Output Protocol
-public protocol TaskListInteractorOutputProtocol: AnyObject {
+protocol TaskListInteractorOutputProtocol: AnyObject {
     // INTERACTOR -> PRESENTER
     func didFetchTasks(_ tasks: [TaskItem])
     func didFailToFetchTasks(with error: Error)
@@ -68,7 +70,7 @@ public protocol TaskListInteractorOutputProtocol: AnyObject {
 }
 
 // MARK: - Local DataManager Protocol
-public protocol TaskListLocalDataManagerInputProtocol: AnyObject {
+protocol TaskListLocalDataManagerInputProtocol: AnyObject {
     func fetchTasks(completion: @escaping (Result<[TaskItem], Error>) -> Void)
     func searchTasks(query: String, completion: @escaping (Result<[TaskItem], Error>) -> Void)
     func saveTasks(_ tasks: [TaskItem], completion: @escaping (Result<[TaskItem], Error>) -> Void)
@@ -79,7 +81,7 @@ public protocol TaskListLocalDataManagerInputProtocol: AnyObject {
 }
 
 // MARK: - Remote DataManager Protocol
-public protocol TaskListRemoteDataManagerInputProtocol: AnyObject {
+protocol TaskListRemoteDataManagerInputProtocol: AnyObject {
     var remoteRequestHandler: TaskListRemoteDataManagerOutputProtocol? { get set }
 
     // INTERACTOR -> REMOTE DATA MANAGER
@@ -87,14 +89,14 @@ public protocol TaskListRemoteDataManagerInputProtocol: AnyObject {
 }
 
 // MARK: - Remote DataManager Output Protocol
-public protocol TaskListRemoteDataManagerOutputProtocol: AnyObject {
+protocol TaskListRemoteDataManagerOutputProtocol: AnyObject {
     // REMOTE DATA MANAGER -> INTERACTOR
     func onTodosFetched(_ dtos: [TodoDTO])
     func onError(_ error: NetworkError)
 }
 
 // MARK: - Task Detail Delegate
-public protocol TaskDetailDelegate: AnyObject {
+protocol TaskDetailDelegate: AnyObject {
     func didSaveTask(_ task: TaskItem)
     func didDeleteTask(id: UUID)
 }

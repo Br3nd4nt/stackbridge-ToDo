@@ -2,11 +2,13 @@
 //  TaskDetailProtocols.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import UIKit
 
 // MARK: - View Protocol
-public protocol TaskDetailViewProtocol: AnyObject {
+protocol TaskDetailViewProtocol: AnyObject {
     var presenter: TaskDetailPresenterProtocol? { get set }
 
     // PRESENTER -> VIEW
@@ -16,7 +18,7 @@ public protocol TaskDetailViewProtocol: AnyObject {
 }
 
 // MARK: - Router Protocol
-public protocol TaskDetailRouterProtocol: AnyObject {
+protocol TaskDetailRouterProtocol: AnyObject {
     static func createTaskDetailModule(task: TaskItem?, delegate: TaskDetailDelegate?) -> UIViewController
 
     // PRESENTER -> ROUTER
@@ -24,7 +26,7 @@ public protocol TaskDetailRouterProtocol: AnyObject {
 }
 
 // MARK: - Presenter Protocol
-public protocol TaskDetailPresenterProtocol: AnyObject {
+protocol TaskDetailPresenterProtocol: AnyObject {
     var view: TaskDetailViewProtocol? { get set }
     var interactor: TaskDetailInteractorInputProtocol? { get set }
     var router: TaskDetailRouterProtocol? { get set }
@@ -40,7 +42,7 @@ public protocol TaskDetailPresenterProtocol: AnyObject {
 }
 
 // MARK: - Interactor Input Protocol
-public protocol TaskDetailInteractorInputProtocol: AnyObject {
+protocol TaskDetailInteractorInputProtocol: AnyObject {
     var presenter: TaskDetailInteractorOutputProtocol? { get set }
     var localDataManager: TaskDetailLocalDataManagerInputProtocol? { get set }
 
@@ -50,7 +52,7 @@ public protocol TaskDetailInteractorInputProtocol: AnyObject {
 }
 
 // MARK: - Interactor Output Protocol
-public protocol TaskDetailInteractorOutputProtocol: AnyObject {
+protocol TaskDetailInteractorOutputProtocol: AnyObject {
     // INTERACTOR -> PRESENTER
     func didSaveTask(_ task: TaskItem)
     func didDeleteTask(id: UUID)
@@ -59,7 +61,7 @@ public protocol TaskDetailInteractorOutputProtocol: AnyObject {
 }
 
 // MARK: - Local DataManager Protocol
-public protocol TaskDetailLocalDataManagerInputProtocol: AnyObject {
+protocol TaskDetailLocalDataManagerInputProtocol: AnyObject {
     func saveTask(_ task: TaskItem, completion: @escaping (Result<TaskItem, Error>) -> Void)
     func deleteTask(id: UUID, completion: @escaping (Result<Void, Error>) -> Void)
 }

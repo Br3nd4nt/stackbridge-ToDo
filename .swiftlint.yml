@@ -1,0 +1,8 @@
+# Mirrors the effective F1Vision setup: SwiftLint's default ruleset with a few
+# rules disabled. (F1Vision references a shared parent_config via git submodule;
+# ToDo has no submodule, so the same disabled_rules are inlined here.)
+disabled_rules:
+  - identifier_name
+  - trailing_whitespace
+  - todo
+  - line_length

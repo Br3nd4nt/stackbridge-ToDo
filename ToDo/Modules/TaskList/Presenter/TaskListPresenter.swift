@@ -2,20 +2,22 @@
 //  TaskListPresenter.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import Foundation
 
-public final class TaskListPresenter: TaskListPresenterProtocol {
+final class TaskListPresenter: TaskListPresenterProtocol {
     // MARK: - Properties
-    public weak var view: TaskListViewProtocol?
-    public var interactor: TaskListInteractorInputProtocol?
-    public var router: TaskListRouterProtocol?
+    weak var view: TaskListViewProtocol?
+    var interactor: TaskListInteractorInputProtocol?
+    var router: TaskListRouterProtocol?
 
     private(set) var tasks: [TaskItem] = []
-    private var currentSearchQuery: String = ""
+    private var currentSearchQuery = ""
 
     // MARK: - Initializer
-    public init(
+    init(
         view: TaskListViewProtocol? = nil,
         interactor: TaskListInteractorInputProtocol? = nil,
         router: TaskListRouterProtocol? = nil
@@ -26,12 +28,12 @@ public final class TaskListPresenter: TaskListPresenterProtocol {
     }
 
     // MARK: - TaskListPresenterProtocol
-    public func viewDidLoad() {
+    func viewDidLoad() {
         view?.showLoading()
         interactor?.fetchTasks()
     }
 
-    public func viewWillAppear() {
+    func viewWillAppear() {
         if currentSearchQuery.isEmpty {
             interactor?.fetchTasks()
         } else {
@@ -39,23 +41,23 @@ public final class TaskListPresenter: TaskListPresenterProtocol {
         }
     }
 
-    public func didSelectTask(_ task: TaskItem) {
+    func didSelectTask(_ task: TaskItem) {
         router?.presentTaskDetailScreen(from: view, task: task, delegate: self)
     }
 
-    public func didTapAddTask() {
+    func didTapAddTask() {
         router?.presentCreateTaskScreen(from: view, delegate: self)
     }
 
-    public func didToggleCompleteTask(_ task: TaskItem) {
+    func didToggleCompleteTask(_ task: TaskItem) {
         interactor?.toggleTaskCompletion(task: task)
     }
 
-    public func didDeleteTask(_ task: TaskItem) {
+    func didDeleteTask(_ task: TaskItem) {
         interactor?.deleteTask(task: task)
     }
 
-    public func didSearch(query: String) {
+    func didSearch(query: String) {
         currentSearchQuery = query
         if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             interactor?.fetchTasks()
@@ -64,7 +66,7 @@ public final class TaskListPresenter: TaskListPresenterProtocol {
         }
     }
 
-    public func didRefresh() {
+    func didRefresh() {
         if currentSearchQuery.isEmpty {
             interactor?.fetchTasks()
         } else {
@@ -75,19 +77,19 @@ public final class TaskListPresenter: TaskListPresenterProtocol {
 
 // MARK: - TaskListInteractorOutputProtocol
 extension TaskListPresenter: TaskListInteractorOutputProtocol {
-    public func didFetchTasks(_ tasks: [TaskItem]) {
+    func didFetchTasks(_ tasks: [TaskItem]) {
         self.tasks = tasks
         view?.hideLoading()
         view?.showTasks(tasks)
         view?.updateTaskCount(String.localizedTasksCount(for: tasks.count))
     }
 
-    public func didFailToFetchTasks(with error: Error) {
+    func didFailToFetchTasks(with error: Error) {
         view?.hideLoading()
         view?.showError(message: error.localizedDescription)
     }
 
-    public func didUpdateTask(_ task: TaskItem) {
+    func didUpdateTask(_ task: TaskItem) {
         if let index = tasks.firstIndex(where: { $0.id == task.id }) {
             tasks[index] = task
         } else {
@@ -97,24 +99,22 @@ extension TaskListPresenter: TaskListInteractorOutputProtocol {
         view?.updateTaskCount(String.localizedTasksCount(for: tasks.count))
     }
 
-    public func didDeleteTask(id: UUID) {
-        tasks.removeAll(where: { $0.id == id })
+    func didDeleteTask(id: UUID) {
+        tasks.removeAll { $0.id == id }
         view?.showTasks(tasks)
         view?.updateTaskCount(String.localizedTasksCount(for: tasks.count))
     }
 
-    public func didFailToPerformOperation(with error: Error) {
+    func didFailToPerformOperation(with error: Error) {
         view?.showError(message: error.localizedDescription)
     }
 }
 
 // MARK: - TaskDetailDelegate
 extension TaskListPresenter: TaskDetailDelegate {
-    public func didSaveTask(_ task: TaskItem) {
+    func didSaveTask(_ task: TaskItem) {
         didUpdateTask(task)
     }
 
-    func didDeleteTaskDelegate(id: UUID) {
-        didDeleteTask(id: id)
-    }
+    // didDeleteTask(id:) requirement is satisfied by the TaskListInteractorOutputProtocol conformance above.
 }

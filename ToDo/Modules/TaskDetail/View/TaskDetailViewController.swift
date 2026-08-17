@@ -2,12 +2,14 @@
 //  TaskDetailViewController.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import UIKit
 
-public final class TaskDetailViewController: UIViewController {
+final class TaskDetailViewController: UIViewController {
     // MARK: - Properties
-    public var presenter: TaskDetailPresenterProtocol?
+    var presenter: TaskDetailPresenterProtocol?
 
     private let scrollView: UIScrollView = {
         let scroll = UIScrollView()
@@ -72,7 +74,7 @@ public final class TaskDetailViewController: UIViewController {
     }()
 
     // MARK: - Lifecycle
-    public override func viewDidLoad() {
+    override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
         setupKeyboardObservers()
@@ -177,27 +179,27 @@ public final class TaskDetailViewController: UIViewController {
 
 // MARK: - TaskDetailViewProtocol
 extension TaskDetailViewController: TaskDetailViewProtocol {
-    public func showTaskDetails(_ task: TaskItem) {
+    func showTaskDetails(_ task: TaskItem) {
         titleTextField.text = task.title
         dateLabel.text = task.createdAt.formattedTaskDate
         descriptionTextView.text = task.taskDescription
         placeholderLabel.isHidden = !(task.taskDescription?.isEmpty ?? true)
     }
 
-    public func showError(message: String) {
+    func showError(message: String) {
         let alert = UIAlertController(title: "Ошибка", message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default))
         present(alert, animated: true)
     }
 
-    public func setSaveButtonEnabled(_ isEnabled: Bool) {
+    func setSaveButtonEnabled(_ isEnabled: Bool) {
         saveBarButtonItem.isEnabled = isEnabled
     }
 }
 
 // MARK: - UITextFieldDelegate
 extension TaskDetailViewController: UITextFieldDelegate {
-    public func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
         descriptionTextView.becomeFirstResponder()
         return true
     }
@@ -205,7 +207,7 @@ extension TaskDetailViewController: UITextFieldDelegate {
 
 // MARK: - UITextViewDelegate
 extension TaskDetailViewController: UITextViewDelegate {
-    public func textViewDidChange(_ textView: UITextView) {
+    func textViewDidChange(_ textView: UITextView) {
         placeholderLabel.isHidden = !textView.text.isEmpty
     }
 }

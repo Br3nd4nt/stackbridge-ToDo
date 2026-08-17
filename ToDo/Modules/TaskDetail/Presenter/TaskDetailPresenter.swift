@@ -2,20 +2,22 @@
 //  TaskDetailPresenter.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import Foundation
 
-public final class TaskDetailPresenter: TaskDetailPresenterProtocol {
+final class TaskDetailPresenter: TaskDetailPresenterProtocol {
     // MARK: - Properties
-    public weak var view: TaskDetailViewProtocol?
-    public var interactor: TaskDetailInteractorInputProtocol?
-    public var router: TaskDetailRouterProtocol?
-    public weak var delegate: TaskDetailDelegate?
+    weak var view: TaskDetailViewProtocol?
+    var interactor: TaskDetailInteractorInputProtocol?
+    var router: TaskDetailRouterProtocol?
+    weak var delegate: TaskDetailDelegate?
 
-    public private(set) var task: TaskItem?
+    private(set) var task: TaskItem?
 
     // MARK: - Initializer
-    public init(
+    init(
         view: TaskDetailViewProtocol? = nil,
         interactor: TaskDetailInteractorInputProtocol? = nil,
         router: TaskDetailRouterProtocol? = nil,
@@ -30,8 +32,8 @@ public final class TaskDetailPresenter: TaskDetailPresenterProtocol {
     }
 
     // MARK: - TaskDetailPresenterProtocol
-    public func viewDidLoad() {
-        if let task = task {
+    func viewDidLoad() {
+        if let task {
             view?.showTaskDetails(task)
             view?.setSaveButtonEnabled(true)
         } else {
@@ -39,12 +41,12 @@ public final class TaskDetailPresenter: TaskDetailPresenterProtocol {
         }
     }
 
-    public func didChangeTitle(_ title: String) {
+    func didChangeTitle(_ title: String) {
         let isValid = !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         view?.setSaveButtonEnabled(isValid)
     }
 
-    public func didTapSave(title: String, description: String?) {
+    func didTapSave(title: String, description: String?) {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedTitle.isEmpty else {
             view?.showError(message: "Название задачи не может быть пустым")
@@ -65,11 +67,11 @@ public final class TaskDetailPresenter: TaskDetailPresenterProtocol {
         interactor?.saveTask(taskToSave)
     }
 
-    public func didTapCancel() {
+    func didTapCancel() {
         router?.navigateBack(from: view)
     }
 
-    public func didTapDelete() {
+    func didTapDelete() {
         if let id = task?.id {
             interactor?.deleteTask(id: id)
         } else {
@@ -80,21 +82,21 @@ public final class TaskDetailPresenter: TaskDetailPresenterProtocol {
 
 // MARK: - TaskDetailInteractorOutputProtocol
 extension TaskDetailPresenter: TaskDetailInteractorOutputProtocol {
-    public func didSaveTask(_ task: TaskItem) {
+    func didSaveTask(_ task: TaskItem) {
         delegate?.didSaveTask(task)
         router?.navigateBack(from: view)
     }
 
-    public func didDeleteTask(id: UUID) {
+    func didDeleteTask(id: UUID) {
         delegate?.didDeleteTask(id: id)
         router?.navigateBack(from: view)
     }
 
-    public func didFailToSaveTask(with error: Error) {
+    func didFailToSaveTask(with error: Error) {
         view?.showError(message: error.localizedDescription)
     }
 
-    public func didFailToDeleteTask(with error: Error) {
+    func didFailToDeleteTask(with error: Error) {
         view?.showError(message: error.localizedDescription)
     }
 }

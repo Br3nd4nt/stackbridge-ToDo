@@ -2,23 +2,25 @@
 //  TaskListRemoteDataManager.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import Foundation
 
-public final class TaskListRemoteDataManager: TaskListRemoteDataManagerInputProtocol {
+final class TaskListRemoteDataManager: TaskListRemoteDataManagerInputProtocol {
     // MARK: - Properties
-    public weak var remoteRequestHandler: TaskListRemoteDataManagerOutputProtocol?
+    weak var remoteRequestHandler: TaskListRemoteDataManagerOutputProtocol?
     private let networkService: NetworkServiceProtocol
 
     // MARK: - Initializer
-    public init(networkService: NetworkServiceProtocol = NetworkService.shared) {
+    init(networkService: NetworkServiceProtocol = NetworkService.shared) {
         self.networkService = networkService
     }
 
     // MARK: - Public Methods
-    public func fetchRemoteTodos() {
+    func fetchRemoteTodos() {
         networkService.fetchTodos { [weak self] result in
-            guard let self = self else { return }
+            guard let self else { return }
             switch result {
             case .success(let response):
                 self.remoteRequestHandler?.onTodosFetched(response.todos)

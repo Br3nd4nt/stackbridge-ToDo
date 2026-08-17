@@ -2,6 +2,8 @@
 //  SceneDelegate.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 10.08.2026.
+//
 
 import UIKit
 

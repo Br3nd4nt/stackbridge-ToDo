@@ -2,24 +2,26 @@
 //  TaskDetailLocalDataManager.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import Foundation
 
-public final class TaskDetailLocalDataManager: TaskDetailLocalDataManagerInputProtocol {
+final class TaskDetailLocalDataManager: TaskDetailLocalDataManagerInputProtocol {
     // MARK: - Properties
     private let coreDataStore: CoreDataStoreProtocol
 
     // MARK: - Initializer
-    public init(coreDataStore: CoreDataStoreProtocol = CoreDataStore.shared) {
+    init(coreDataStore: CoreDataStoreProtocol = CoreDataStore.shared) {
         self.coreDataStore = coreDataStore
     }
 
     // MARK: - Public Methods
-    public func saveTask(_ task: TaskItem, completion: @escaping (Result<TaskItem, Error>) -> Void) {
+    func saveTask(_ task: TaskItem, completion: @escaping (Result<TaskItem, Error>) -> Void) {
         coreDataStore.saveTask(task, completion: completion)
     }
 
-    public func deleteTask(id: UUID, completion: @escaping (Result<Void, Error>) -> Void) {
+    func deleteTask(id: UUID, completion: @escaping (Result<Void, Error>) -> Void) {
         coreDataStore.deleteTask(id: id, completion: completion)
     }
 }

@@ -2,16 +2,18 @@
 //  CoreDataStore.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import Foundation
 import CoreData
 
-public enum StorageError: Error, LocalizedError {
+enum StorageError: Error, LocalizedError {
     case entityNotFound
     case saveFailed
     case fetchFailed
 
-    public var errorDescription: String? {
+    var errorDescription: String? {
         switch self {
         case .entityNotFound:
             return "Задача не найдена"
@@ -23,7 +25,7 @@ public enum StorageError: Error, LocalizedError {
     }
 }
 
-public protocol CoreDataStoreProtocol {
+protocol CoreDataStoreProtocol {
     func fetchTasks(completion: @escaping (Result<[TaskItem], Error>) -> Void)
     func searchTasks(query: String, completion: @escaping (Result<[TaskItem], Error>) -> Void)
     func saveTask(_ task: TaskItem, completion: @escaping (Result<TaskItem, Error>) -> Void)
@@ -34,18 +36,18 @@ public protocol CoreDataStoreProtocol {
     func countTasks(completion: @escaping (Int) -> Void)
 }
 
-public final class CoreDataStore: CoreDataStoreProtocol {
+final class CoreDataStore: CoreDataStoreProtocol {
     // MARK: - Properties
-    public static let shared = CoreDataStore()
+    static let shared = CoreDataStore()
     private let coreDataStack: CoreDataStackProtocol
 
     // MARK: - Initializer
-    public init(coreDataStack: CoreDataStackProtocol = CoreDataStack.shared) {
+    init(coreDataStack: CoreDataStackProtocol = CoreDataStack.shared) {
         self.coreDataStack = coreDataStack
     }
 
     // MARK: - Public Methods
-    public func fetchTasks(completion: @escaping (Result<[TaskItem], Error>) -> Void) {
+    func fetchTasks(completion: @escaping (Result<[TaskItem], Error>) -> Void) {
         coreDataStack.performBackgroundTask { context in
             let request: NSFetchRequest<TaskEntity> = TaskEntity.fetchRequest()
             let sortDescriptor = NSSortDescriptor(key: "createdAt", ascending: false)
@@ -65,7 +67,7 @@ public final class CoreDataStore: CoreDataStoreProtocol {
         }
     }
 
-    public func searchTasks(query: String, completion: @escaping (Result<[TaskItem], Error>) -> Void) {
+    func searchTasks(query: String, completion: @escaping (Result<[TaskItem], Error>) -> Void) {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty {
             fetchTasks(completion: completion)
@@ -95,9 +97,9 @@ public final class CoreDataStore: CoreDataStoreProtocol {
         }
     }
 
-    public func saveTask(_ task: TaskItem, completion: @escaping (Result<TaskItem, Error>) -> Void) {
+    func saveTask(_ task: TaskItem, completion: @escaping (Result<TaskItem, Error>) -> Void) {
         coreDataStack.performBackgroundTask { [weak self] context in
-            guard let self = self else { return }
+            guard let self else { return }
             let request: NSFetchRequest<TaskEntity> = TaskEntity.fetchRequest()
             request.predicate = NSPredicate(format: "id == %@", task.id as CVarArg)
 
@@ -118,9 +120,9 @@ public final class CoreDataStore: CoreDataStoreProtocol {
         }
     }
 
-    public func saveTasks(_ tasks: [TaskItem], completion: @escaping (Result<[TaskItem], Error>) -> Void) {
+    func saveTasks(_ tasks: [TaskItem], completion: @escaping (Result<[TaskItem], Error>) -> Void) {
         coreDataStack.performBackgroundTask { [weak self] context in
-            guard let self = self else { return }
+            guard let self else { return }
             do {
                 for task in tasks {
                     let request: NSFetchRequest<TaskEntity> = TaskEntity.fetchRequest()
@@ -142,13 +144,13 @@ public final class CoreDataStore: CoreDataStoreProtocol {
         }
     }
 
-    public func updateTask(_ task: TaskItem, completion: @escaping (Result<TaskItem, Error>) -> Void) {
+    func updateTask(_ task: TaskItem, completion: @escaping (Result<TaskItem, Error>) -> Void) {
         saveTask(task, completion: completion)
     }
 
-    public func deleteTask(id: UUID, completion: @escaping (Result<Void, Error>) -> Void) {
+    func deleteTask(id: UUID, completion: @escaping (Result<Void, Error>) -> Void) {
         coreDataStack.performBackgroundTask { [weak self] context in
-            guard let self = self else { return }
+            guard let self else { return }
             let request: NSFetchRequest<TaskEntity> = TaskEntity.fetchRequest()
             request.predicate = NSPredicate(format: "id == %@", id as CVarArg)
 
@@ -172,9 +174,9 @@ public final class CoreDataStore: CoreDataStoreProtocol {
         }
     }
 
-    public func toggleTaskCompletion(id: UUID, completion: @escaping (Result<TaskItem, Error>) -> Void) {
+    func toggleTaskCompletion(id: UUID, completion: @escaping (Result<TaskItem, Error>) -> Void) {
         coreDataStack.performBackgroundTask { [weak self] context in
-            guard let self = self else { return }
+            guard let self else { return }
             let request: NSFetchRequest<TaskEntity> = TaskEntity.fetchRequest()
             request.predicate = NSPredicate(format: "id == %@", id as CVarArg)
 
@@ -204,7 +206,7 @@ public final class CoreDataStore: CoreDataStoreProtocol {
         }
     }
 
-    public func countTasks(completion: @escaping (Int) -> Void) {
+    func countTasks(completion: @escaping (Int) -> Void) {
         coreDataStack.performBackgroundTask { context in
             let request: NSFetchRequest<TaskEntity> = TaskEntity.fetchRequest()
             do {

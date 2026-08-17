@@ -2,168 +2,127 @@
 //  TaskDetailPresenterTests.swift
 //  ToDoTests
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
-import XCTest
+import Testing
 @testable import ToDo
+import Foundation
 
-final class TaskDetailPresenterTests: XCTestCase {
-    // MARK: - Properties
-    private var sut: TaskDetailPresenter!
-    private var mockView: MockTaskDetailView!
-    private var mockInteractor: MockTaskDetailInteractor!
-    private var mockRouter: MockTaskDetailRouter!
-    private var mockDelegate: MockTaskDetailDelegate!
+struct TaskDetailPresenterTests {
+    let mockView: MockTaskDetailView
+    let mockInteractor: MockTaskDetailInteractor
+    let mockRouter: MockTaskDetailRouter
+    let mockDelegate: MockTaskDetailDelegate
 
-    // MARK: - Setup & Teardown
-    override func setUp() {
-        super.setUp()
+    init() {
         mockView = MockTaskDetailView()
         mockInteractor = MockTaskDetailInteractor()
         mockRouter = MockTaskDetailRouter()
         mockDelegate = MockTaskDetailDelegate()
     }
 
-    override func tearDown() {
-        sut = nil
-        mockView = nil
-        mockInteractor = nil
-        mockRouter = nil
-        mockDelegate = nil
-        super.tearDown()
-    }
-
-    // MARK: - Tests
-    func test_viewDidLoad_withExistingTask_shouldShowDetailsAndEnableSaveButton() {
-        // Arrange
-        let task = TaskItem(title: "Existing Task", taskDescription: "Description")
-        sut = TaskDetailPresenter(
+    private func makePresenter(task: TaskItem? = nil) -> TaskDetailPresenter {
+        TaskDetailPresenter(
             view: mockView,
             interactor: mockInteractor,
             router: mockRouter,
             delegate: mockDelegate,
             task: task
         )
-
-        // Act
-        sut.viewDidLoad()
-
-        // Assert
-        XCTAssertTrue(mockView.showTaskDetailsCalled)
-        XCTAssertEqual(mockView.receivedTask?.title, "Existing Task")
-        XCTAssertEqual(mockView.isSaveButtonEnabled, true)
     }
 
-    func test_viewDidLoad_withNewTask_shouldDisableSaveButton() {
-        // Arrange
-        sut = TaskDetailPresenter(
-            view: mockView,
-            interactor: mockInteractor,
-            router: mockRouter,
-            delegate: mockDelegate,
-            task: nil
-        )
+    @Test("viewDidLoad with an existing task shows details and enables save")
+    func viewDidLoadWithExistingTask() {
+        let task = TaskItem(title: "Existing Task", taskDescription: "Description")
+        let sut = makePresenter(task: task)
 
-        // Act
         sut.viewDidLoad()
 
-        // Assert
-        XCTAssertFalse(mockView.showTaskDetailsCalled)
-        XCTAssertEqual(mockView.isSaveButtonEnabled, false)
+        #expect(mockView.showTaskDetailsCalled)
+        #expect(mockView.receivedTask?.title == "Existing Task")
+        #expect(mockView.isSaveButtonEnabled == true)
     }
 
-    func test_didChangeTitle_withNonEmptyTitle_shouldEnableSaveButton() {
-        // Arrange
-        sut = TaskDetailPresenter(view: mockView, interactor: mockInteractor, router: mockRouter)
+    @Test("viewDidLoad with a new task disables save")
+    func viewDidLoadWithNewTask() {
+        let sut = makePresenter(task: nil)
 
-        // Act
+        sut.viewDidLoad()
+
+        #expect(!mockView.showTaskDetailsCalled)
+        #expect(mockView.isSaveButtonEnabled == false)
+    }
+
+    @Test("didChangeTitle with a non-empty title enables save")
+    func didChangeTitleNonEmpty() {
+        let sut = makePresenter()
+
         sut.didChangeTitle("New Task Title")
 
-        // Assert
-        XCTAssertEqual(mockView.isSaveButtonEnabled, true)
+        #expect(mockView.isSaveButtonEnabled == true)
     }
 
-    func test_didChangeTitle_withWhitespaceOnly_shouldDisableSaveButton() {
-        // Arrange
-        sut = TaskDetailPresenter(view: mockView, interactor: mockInteractor, router: mockRouter)
+    @Test("didChangeTitle with whitespace only disables save")
+    func didChangeTitleWhitespace() {
+        let sut = makePresenter()
 
-        // Act
         sut.didChangeTitle("    ")
 
-        // Assert
-        XCTAssertEqual(mockView.isSaveButtonEnabled, false)
+        #expect(mockView.isSaveButtonEnabled == false)
     }
 
-    func test_didTapSave_withValidTitle_shouldCallInteractorSaveTask() {
-        // Arrange
-        sut = TaskDetailPresenter(view: mockView, interactor: mockInteractor, router: mockRouter)
+    @Test("didTapSave with a valid title calls the interactor")
+    func didTapSaveValidTitle() {
+        let sut = makePresenter()
 
-        // Act
         sut.didTapSave(title: "Buy Groceries", description: "Apples and milk")
 
-        // Assert
-        XCTAssertTrue(mockInteractor.saveTaskCalled)
-        XCTAssertEqual(mockInteractor.savedTask?.title, "Buy Groceries")
-        XCTAssertEqual(mockInteractor.savedTask?.taskDescription, "Apples and milk")
+        #expect(mockInteractor.saveTaskCalled)
+        #expect(mockInteractor.savedTask?.title == "Buy Groceries")
+        #expect(mockInteractor.savedTask?.taskDescription == "Apples and milk")
     }
 
-    func test_didTapSave_withEmptyTitle_shouldShowError() {
-        // Arrange
-        sut = TaskDetailPresenter(view: mockView, interactor: mockInteractor, router: mockRouter)
+    @Test("didTapSave with an empty title shows an error")
+    func didTapSaveEmptyTitle() {
+        let sut = makePresenter()
 
-        // Act
         sut.didTapSave(title: "   ", description: nil)
 
-        // Assert
-        XCTAssertFalse(mockInteractor.saveTaskCalled)
-        XCTAssertTrue(mockView.showErrorCalled)
+        #expect(!mockInteractor.saveTaskCalled)
+        #expect(mockView.showErrorCalled)
     }
 
-    func test_didTapCancel_shouldNavigateBack() {
-        // Arrange
-        sut = TaskDetailPresenter(view: mockView, interactor: mockInteractor, router: mockRouter)
+    @Test("didTapCancel navigates back")
+    func didTapCancel() {
+        let sut = makePresenter()
 
-        // Act
         sut.didTapCancel()
 
-        // Assert
-        XCTAssertTrue(mockRouter.navigateBackCalled)
+        #expect(mockRouter.navigateBackCalled)
     }
 
-    func test_didSaveTask_shouldNotifyDelegateAndNavigateBack() {
-        // Arrange
-        sut = TaskDetailPresenter(
-            view: mockView,
-            interactor: mockInteractor,
-            router: mockRouter,
-            delegate: mockDelegate
-        )
+    @Test("didSaveTask notifies the delegate and navigates back")
+    func didSaveTask() {
+        let sut = makePresenter()
         let savedTask = TaskItem(title: "Saved Task")
 
-        // Act
         sut.didSaveTask(savedTask)
 
-        // Assert
-        XCTAssertTrue(mockDelegate.didSaveTaskCalled)
-        XCTAssertEqual(mockDelegate.savedTask?.title, "Saved Task")
-        XCTAssertTrue(mockRouter.navigateBackCalled)
+        #expect(mockDelegate.didSaveTaskCalled)
+        #expect(mockDelegate.savedTask?.title == "Saved Task")
+        #expect(mockRouter.navigateBackCalled)
     }
 
-    func test_didDeleteTask_shouldNotifyDelegateAndNavigateBack() {
-        // Arrange
-        sut = TaskDetailPresenter(
-            view: mockView,
-            interactor: mockInteractor,
-            router: mockRouter,
-            delegate: mockDelegate
-        )
+    @Test("didDeleteTask notifies the delegate and navigates back")
+    func didDeleteTask() {
+        let sut = makePresenter()
         let taskId = UUID()
 
-        // Act
         sut.didDeleteTask(id: taskId)
 
-        // Assert
-        XCTAssertTrue(mockDelegate.didDeleteTaskCalled)
-        XCTAssertEqual(mockDelegate.deletedId, taskId)
-        XCTAssertTrue(mockRouter.navigateBackCalled)
+        #expect(mockDelegate.didDeleteTaskCalled)
+        #expect(mockDelegate.deletedId == taskId)
+        #expect(mockRouter.navigateBackCalled)
     }
 }

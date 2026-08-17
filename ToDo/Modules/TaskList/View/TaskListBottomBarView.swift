@@ -2,12 +2,14 @@
 //  TaskListBottomBarView.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import UIKit
 
-public final class TaskListBottomBarView: UIView {
+final class TaskListBottomBarView: UIView {
     // MARK: - Properties
-    public var onTapCreateTask: (() -> Void)?
+    var onTapCreateTask: (() -> Void)?
 
     private let blurEffectView: UIVisualEffectView = {
         let blur = UIBlurEffect(style: .systemMaterial)
@@ -43,7 +45,7 @@ public final class TaskListBottomBarView: UIView {
     }()
 
     // MARK: - Initializer
-    public override init(frame: CGRect) {
+    override init(frame: CGRect) {
         super.init(frame: frame)
         setupViews()
     }
@@ -53,7 +55,7 @@ public final class TaskListBottomBarView: UIView {
     }
 
     // MARK: - Public Methods
-    public func updateCount(_ text: String) {
+    func updateCount(_ text: String) {
         countLabel.text = text
     }
 

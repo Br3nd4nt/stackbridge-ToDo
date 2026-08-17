@@ -2,84 +2,68 @@
 //  TaskDetailInteractorTests.swift
 //  ToDoTests
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
-import XCTest
+import Testing
 @testable import ToDo
+import Foundation
 
-final class TaskDetailInteractorTests: XCTestCase {
-    // MARK: - Properties
-    private var sut: TaskDetailInteractor!
-    private var mockPresenter: MockTaskDetailInteractorOutput!
-    private var mockLocalDataManager: MockTaskDetailLocalDataManager!
+struct TaskDetailInteractorTests {
+    let sut: TaskDetailInteractor
+    let mockPresenter: MockTaskDetailInteractorOutput
+    let mockLocalDataManager: MockTaskDetailLocalDataManager
 
-    // MARK: - Setup & Teardown
-    override func setUp() {
-        super.setUp()
+    init() {
         mockPresenter = MockTaskDetailInteractorOutput()
         mockLocalDataManager = MockTaskDetailLocalDataManager()
         sut = TaskDetailInteractor(localDataManager: mockLocalDataManager)
         sut.presenter = mockPresenter
     }
 
-    override func tearDown() {
-        sut = nil
-        mockPresenter = nil
-        mockLocalDataManager = nil
-        super.tearDown()
-    }
-
-    // MARK: - Tests
-    func test_saveTask_whenSuccessful_shouldNotifyPresenterWithSavedTask() {
-        // Arrange
+    @Test("saveTask notifies presenter with the saved task on success")
+    func saveTaskSuccess() {
         let task = TaskItem(title: "Save Me")
         mockLocalDataManager.saveTaskResult = .success(task)
 
-        // Act
         sut.saveTask(task)
 
-        // Assert
-        XCTAssertTrue(mockPresenter.didSaveTaskCalled)
-        XCTAssertEqual(mockPresenter.savedTask?.title, "Save Me")
+        #expect(mockPresenter.didSaveTaskCalled)
+        #expect(mockPresenter.savedTask?.title == "Save Me")
     }
 
-    func test_saveTask_whenFails_shouldNotifyPresenterWithError() {
-        // Arrange
+    @Test("saveTask notifies presenter with an error on failure")
+    func saveTaskFailure() {
         let task = TaskItem(title: "Fail Task")
         let error = NSError(domain: "test", code: 500, userInfo: [NSLocalizedDescriptionKey: "Save Error"])
         mockLocalDataManager.saveTaskResult = .failure(error)
 
-        // Act
         sut.saveTask(task)
 
-        // Assert
-        XCTAssertTrue(mockPresenter.didFailToSaveTaskCalled)
-        XCTAssertEqual(mockPresenter.saveError?.localizedDescription, "Save Error")
+        #expect(mockPresenter.didFailToSaveTaskCalled)
+        #expect(mockPresenter.saveError?.localizedDescription == "Save Error")
     }
 
-    func test_deleteTask_whenSuccessful_shouldNotifyPresenterWithId() {
-        // Arrange
+    @Test("deleteTask notifies presenter with the id on success")
+    func deleteTaskSuccess() {
         let taskId = UUID()
         mockLocalDataManager.deleteTaskResult = .success(())
 
-        // Act
         sut.deleteTask(id: taskId)
 
-        // Assert
-        XCTAssertTrue(mockPresenter.didDeleteTaskCalled)
-        XCTAssertEqual(mockPresenter.deletedId, taskId)
+        #expect(mockPresenter.didDeleteTaskCalled)
+        #expect(mockPresenter.deletedId == taskId)
     }
 
-    func test_deleteTask_whenFails_shouldNotifyPresenterWithError() {
-        // Arrange
+    @Test("deleteTask notifies presenter with an error on failure")
+    func deleteTaskFailure() {
         let taskId = UUID()
         let error = NSError(domain: "test", code: 404, userInfo: [NSLocalizedDescriptionKey: "Delete Error"])
         mockLocalDataManager.deleteTaskResult = .failure(error)
 
-        // Act
         sut.deleteTask(id: taskId)
 
-        // Assert
-        XCTAssertTrue(mockPresenter.didFailToDeleteTaskCalled)
-        XCTAssertEqual(mockPresenter.deleteError?.localizedDescription, "Delete Error")
+        #expect(mockPresenter.didFailToDeleteTaskCalled)
+        #expect(mockPresenter.deleteError?.localizedDescription == "Delete Error")
     }
 }

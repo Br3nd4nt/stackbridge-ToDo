@@ -2,12 +2,14 @@
 //  TaskListViewController.swift
 //  ToDo
 //
+//  Created by br3nd4nt on 17.08.2026.
+//
 
 import UIKit
 
-public final class TaskListViewController: UIViewController {
+final class TaskListViewController: UIViewController {
     // MARK: - Properties
-    public var presenter: TaskListPresenterProtocol?
+    var presenter: TaskListPresenterProtocol?
 
     private var tasks: [TaskItem] = []
 
@@ -57,7 +59,7 @@ public final class TaskListViewController: UIViewController {
     private let refreshControl = UIRefreshControl()
 
     // MARK: - Lifecycle
-    public override func viewDidLoad() {
+    override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
         setupSearch()
@@ -66,7 +68,7 @@ public final class TaskListViewController: UIViewController {
         presenter?.viewDidLoad()
     }
 
-    public override func viewWillAppear(_ animated: Bool) {
+    override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         presenter?.viewWillAppear()
     }
@@ -130,43 +132,43 @@ public final class TaskListViewController: UIViewController {
 
 // MARK: - TaskListViewProtocol
 extension TaskListViewController: TaskListViewProtocol {
-    public func showTasks(_ tasks: [TaskItem]) {
+    func showTasks(_ tasks: [TaskItem]) {
         self.tasks = tasks
         refreshControl.endRefreshing()
         emptyStateLabel.isHidden = !tasks.isEmpty
         tableView.reloadData()
     }
 
-    public func showError(message: String) {
+    func showError(message: String) {
         refreshControl.endRefreshing()
         let alert = UIAlertController(title: "Ошибка", message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default))
         present(alert, animated: true)
     }
 
-    public func showLoading() {
+    func showLoading() {
         if !refreshControl.isRefreshing {
             activityIndicator.startAnimating()
         }
     }
 
-    public func hideLoading() {
+    func hideLoading() {
         activityIndicator.stopAnimating()
         refreshControl.endRefreshing()
     }
 
-    public func updateTaskCount(_ countText: String) {
+    func updateTaskCount(_ countText: String) {
         bottomBarView.updateCount(countText)
     }
 }
 
 // MARK: - UITableViewDataSource & UITableViewDelegate
 extension TaskListViewController: UITableViewDataSource, UITableViewDelegate {
-    public func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         tasks.count
     }
 
-    public func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard let cell = tableView.dequeueReusableCell(
             withIdentifier: TaskTableViewCell.reuseIdentifier,
             for: indexPath
@@ -182,12 +184,12 @@ extension TaskListViewController: UITableViewDataSource, UITableViewDelegate {
         return cell
     }
 
-    public func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         let task = tasks[indexPath.row]
         presenter?.didSelectTask(task)
     }
 
-    public func tableView(
+    func tableView(
         _ tableView: UITableView,
         trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
     ) -> UISwipeActionsConfiguration? {
@@ -203,7 +205,7 @@ extension TaskListViewController: UITableViewDataSource, UITableViewDelegate {
         return config
     }
 
-    public func tableView(
+    func tableView(
         _ tableView: UITableView,
         contextMenuConfigurationForRowAt indexPath: IndexPath,
         point: CGPoint
@@ -221,7 +223,11 @@ extension TaskListViewController: UITableViewDataSource, UITableViewDelegate {
                 self?.present(activityVC, animated: true)
             }
 
-            let deleteAction = UIAction(title: "Удалить", image: UIImage(systemName: "trash"), attributes: .destructive) { _ in
+            let deleteAction = UIAction(
+                title: "Удалить",
+                image: UIImage(systemName: "trash"),
+                attributes: .destructive
+            ) { _ in
                 self?.presenter?.didDeleteTask(task)
             }
 
@@ -232,12 +238,12 @@ extension TaskListViewController: UITableViewDataSource, UITableViewDelegate {
 
 // MARK: - UISearchResultsUpdating & UISearchBarDelegate
 extension TaskListViewController: UISearchResultsUpdating, UISearchBarDelegate {
-    public func updateSearchResults(for searchController: UISearchController) {
+    func updateSearchResults(for searchController: UISearchController) {
         let query = searchController.searchBar.text ?? ""
         presenter?.didSearch(query: query)
     }
 
-    public func searchBarCancelButtonClicked(_ searchBar: UISearchBar) {
+    func searchBarCancelButtonClicked(_ searchBar: UISearchBar) {
         presenter?.didSearch(query: "")
     }
 }
