@@ -2,18 +2,43 @@
 //  ToDoTests.swift
 //  ToDoTests
 //
-//  Created by br3nd4nt on 10.08.2026.
-//
 
-import Testing
+import XCTest
 @testable import ToDo
 
-struct ToDoTests {
+final class ToDoSanityTests: XCTestCase {
+    func test_taskListModuleAssembly_shouldCreateNavigationControllerWithConfiguredVIPER() {
+        // Act
+        let viewController = TaskListRouter.createTaskListModule()
 
-    @Test func example() async throws {
-        // Write your test here and use APIs like `#expect(...)` to check expected conditions.
-        // Swift Testing Documentation
-        // https://developer.apple.com/documentation/testing
+        // Assert
+        guard let navigationController = viewController as? UINavigationController,
+              let taskListVC = navigationController.viewControllers.first as? TaskListViewController else {
+            XCTFail("Root view controller is not TaskListViewController inside UINavigationController")
+            return
+        }
+
+        XCTAssertNotNil(taskListVC.presenter)
+        XCTAssertNotNil(taskListVC.presenter?.interactor)
+        XCTAssertNotNil(taskListVC.presenter?.router)
     }
 
+    func test_taskDetailModuleAssembly_shouldCreateDetailViewControllerWithConfiguredVIPER() {
+        // Arrange
+        let task = TaskItem(title: "Detail Test")
+
+        // Act
+        let viewController = TaskDetailRouter.createTaskDetailModule(task: task)
+
+        // Assert
+        guard let detailVC = viewController as? TaskDetailViewController else {
+            XCTFail("Created view controller is not TaskDetailViewController")
+            return
+        }
+
+        XCTAssertNotNil(detailVC.presenter)
+        XCTAssertNotNil(detailVC.presenter?.interactor)
+        XCTAssertNotNil(detailVC.presenter?.router)
+        XCTAssertEqual(detailVC.presenter?.task?.title, "Detail Test")
+    }
 }
